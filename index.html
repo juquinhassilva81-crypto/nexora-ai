@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<title>NEXORA AI</title>
+<style>:root{--bg:#070a14;--bg2:#0c1122;--pn:#111833;--bd:#1f2a4d;--tx:#e8ecff;--mt:#8d99c4;--ac:#22d3ee;--ac2:#8b5cf6;color-scheme:dark}
+:root[data-tema=claro]{--bg:#f1f4fc;--bg2:#fff;--pn:#fff;--bd:#d6dcf0;--tx:#131a33;--mt:#5a6690;color-scheme:light}
+@media(prefers-color-scheme:light){:root[data-tema=auto]{--bg:#f1f4fc;--bg2:#fff;--pn:#fff;--bd:#d6dcf0;--tx:#131a33;--mt:#5a6690;color-scheme:light}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);height:100dvh;overflow:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+.app{display:flex;height:100dvh}
+.side{position:fixed;inset:0 auto 0 0;width:290px;max-width:86vw;z-index:20;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-100%);transition:transform .25s}
+.open .side{transform:none}
+#scrim{position:fixed;inset:0;z-index:15;background:#0009;opacity:0;pointer-events:none;transition:opacity .25s}
+.open #scrim{opacity:1;pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.2rem;letter-spacing:.04em}
+.brand i{font-style:normal;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{width:34px;height:34px;flex:none}
+.btn{border:1px solid var(--bd);background:var(--pn);border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ac)}
+.btn.primary{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#061018;font-weight:600}
+.btn.danger{color:#ff6b7a;border-color:#ff6b7a66}
+.btn.warn{background:#ff6b7a;color:#1a0509;border-color:#ff6b7a}
+.nav{display:grid;gap:4px}
+.nav button{text-align:left;background:none;border:0;border-radius:10px;padding:11px 12px;min-height:44px;cursor:pointer;color:var(--mt)}
+.nav button.on{background:var(--pn);color:var(--tx);box-shadow:inset 3px 0 var(--ac)}
+h3{font-size:.85rem;color:var(--mt);font-weight:600}
+#history{list-style:none;padding:0;overflow:auto;flex:1;display:grid;gap:2px;align-content:start}
+#history li{display:flex;align-items:center;border-radius:10px}
+#history li.on{background:var(--pn)}
+#history .it{flex:1;min-width:0;text-align:left;background:none;border:0;padding:10px;min-height:44px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#history .del{background:none;border:0;color:var(--mt);padding:0 10px;min-height:44px;cursor:pointer;font-size:.8rem}
+#history .del.warn{color:#ff6b7a}
+.empty{color:var(--mt);font-size:.9rem;padding:8px 10px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(900px 400px at 70% -10%,color-mix(in srgb,var(--ac2) 18%,transparent),transparent),var(--bg)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--bd)}
+#title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);cursor:pointer;font-size:1.2rem}
+.pill{font-size:.78rem;color:var(--mt);border:1px solid var(--bd);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.view{flex:1;min-height:0;overflow:auto}
+#v-chat:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+#msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex}.msg.user{justify-content:flex-end}
+.bub{max-width:min(85%,640px);padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pn);border:1px solid var(--bd)}
+.msg.user .bub{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#061018;border:0}
+.msg.system .bub{border-style:dashed;color:var(--mt);font-size:.92rem}
+.hello{margin:auto;text-align:center;max-width:380px;display:grid;gap:10px;justify-items:center}
+.hello .logo{width:72px;height:72px}
+.hello h2{font-size:1.5rem}
+.mt{color:var(--mt)}
+#form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--bg2)}
+#input{flex:1;resize:none;max-height:160px;border:1px solid var(--bd);background:var(--pn);border-radius:14px;padding:11px 14px;outline:none}
+#input:focus,select:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 28px;display:grid;gap:14px}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;display:grid;gap:12px}
+.card h3{color:var(--tx);font-size:1rem}
+label,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+select{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:40px}
+#sw{display:flex;gap:10px}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--tx)}
+#expOut{width:100%;height:120px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:8px;font:.75rem monospace}
+#toolGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.tool{background:var(--pn);border:1px dashed var(--bd);border-radius:14px;padding:14px;display:grid;gap:4px}
+.tool b{display:flex;justify-content:space-between;gap:8px}
+.tool small{color:var(--ac);white-space:nowrap}
+.tool p{color:var(--mt);font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:860px){.side{position:static;transform:none;transition:none}#scrim,#menu{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 33V15l16 18V15" fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="3" r="2.5" fill="#22d3ee"/></symbol></svg>
+
+<div class="app">
+  <aside class="side" aria-label="Menu">
+    <div class="brand"><svg class="logo"><use href="#logo"/></svg><b>NEXORA <i>AI</i></b></div>
+    <button id="newChat" class="btn primary">+ Nova conversa</button>
+    <nav class="nav">
+      <button data-view="chat" class="on">Conversa</button>
+      <button data-view="tools">Ferramentas</button>
+      <button data-view="settings">Configurações</button>
+    </nav>
+    <h3>Histórico</h3>
+    <ul id="history"></ul>
+  </aside>
+  <div id="scrim"></div>
+
+  <main>
+    <header class="top">
+      <button id="menu" class="icon" aria-label="Abrir menu">☰</button>
+      <span id="title">Nova conversa</span>
+      <span class="pill" id="pill"></span>
+    </header>
+
+    <section id="v-chat" class="view">
+      <div id="msgs"></div>
+      <form id="form">
+        <textarea id="input" rows="1" placeholder="Escreva sua mensagem…" aria-label="Mensagem"></textarea>
+        <button class="btn primary" id="send" type="submit">Enviar</button>
+      </form>
+    </section>
+
+    <section id="v-tools" class="view" hidden><div class="wrap">
+      <h2>Ferramentas</h2>
+      <p class="mt">Recursos planejados. Nenhum deles está ativo nesta etapa.</p>
+      <div id="toolGrid"></div>
+    </div></section>
+
+    <section id="v-settings" class="view" hidden><div class="wrap">
+      <h2>Configurações</h2>
+      <div class="card"><h3>Aparência</h3>
+        <label>Tema <select id="sTema"><option value="escuro">Escuro</option><option value="claro">Claro</option><option value="auto">Automático</option></select></label>
+        <div class="row">Cor de destaque <span id="sw"></span></div>
+        <label>Tamanho do texto <input type="range" id="sFonte" min="14" max="20"></label>
+      </div>
+      <div class="card"><h3>Motor de IA</h3><p id="aiStat"></p></div>
+      <div class="card"><h3>Seus dados</h3>
+        <p class="mt">As conversas ficam salvas só neste aparelho, no navegador.</p>
+        <button id="exp" class="btn">Exportar conversas</button>
+        <textarea id="expOut" readonly hidden aria-label="Conversas exportadas"></textarea>
+        <button id="wipe" class="btn danger">Apagar todos os dados</button>
+      </div>
+      <p class="mt">NEXORA AI · Etapa 1 · versão 0.1</p>
+    </div></section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function (N) {
+  const P = 'nexora.';
+  N.storage = {
+    get(k, d) { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    clear() { try { Object.keys(localStorage).filter(k => k.startsWith(P)).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  const DEF = () => ({ tema: 'escuro', cor: '#22d3ee', fonte: 16 });
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const S = N.state = { chats: [], currentId: null, settings: DEF() };
+  S.load = () => {
+    S.chats = N.storage.get('chats', []);
+    S.settings = Object.assign(DEF(), N.storage.get('settings', {}));
+    S.currentId = S.chats.length ? S.chats[0].id : null;
+  };
+  S.save = () => { N.storage.set('chats', S.chats); N.storage.set('settings', S.settings); };
+  S.current = () => S.chats.find(c => c.id === S.currentId) || null;
+  S.create = () => { const c = { id: uid(), title: 'Nova conversa', created: Date.now(), messages: [] }; S.chats.unshift(c); S.currentId = c.id; S.save(); return c; };
+  S.remove = id => { S.chats = S.chats.filter(c => c.id !== id); if (S.currentId === id) S.currentId = S.chats[0] ? S.chats[0].id : null; S.save(); };
+  S.reset = () => { N.storage.clear(); S.chats = []; S.currentId = null; S.settings = DEF(); };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  N.$ = s => document.querySelector(s);
+  N.el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  let t;
+  N.toast = m => { const e = N.$('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(t); t = setTimeout(() => e.classList.remove('on'), 2600); };
+  N.drawer = o => document.body.classList.toggle('open', o);
+  N.view = v => {
+    document.querySelectorAll('.view').forEach(e => { e.hidden = e.id !== 'v-' + v; });
+    document.querySelectorAll('.nav [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+    N.drawer(false);
+  };
+  N.confirmTap = (b, fn) => {
+    if (b.dataset.arm) { clearTimeout(+b.dataset.arm); delete b.dataset.arm; b.textContent = b.dataset.t; b.classList.remove('warn'); fn(); return; }
+    b.dataset.t = b.textContent; b.textContent = 'Confirmar?'; b.classList.add('warn');
+    b.dataset.arm = setTimeout(() => { delete b.dataset.arm; b.textContent = b.dataset.t; b.classList.remove('warn'); }, 3500);
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  N.ai = {
+    status: () => ({ connected: false, name: 'Nenhum' }),
+    async reply() { throw new Error('NO_PROVIDER'); }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  N.history = {
+    render() {
+      const ul = N.$('#history'), S = N.state;
+      ul.replaceChildren();
+      if (!S.chats.length) { ul.append(N.el('li', 'empty', 'Nenhuma conversa ainda.')); return; }
+      S.chats.forEach(c => {
+        const li = N.el('li', c.id === S.currentId ? 'on' : '');
+        const open = N.el('button', 'it', c.title);
+        open.onclick = () => { S.currentId = c.id; N.view('chat'); N.history.render(); N.chat.render(); };
+        const del = N.el('button', 'del', 'Apagar');
+        del.setAttribute('aria-label', 'Apagar conversa ' + c.title);
+        del.onclick = () => N.confirmTap(del, () => { S.remove(c.id); N.history.render(); N.chat.render(); });
+        li.append(open, del); ul.append(li);
+      });
+    }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  const NO_AI = 'Nenhum motor de IA está conectado ainda, por isso não há resposta. Sua mensagem foi salva no histórico. A conexão real é a próxima etapa do projeto.';
+  N.chat = {
+    render() {
+      const S = N.state, c = S.current(), box = N.$('#msgs');
+      box.replaceChildren();
+      N.$('#title').textContent = c ? c.title : 'Nova conversa';
+      if (!c || !c.messages.length) {
+        const h = N.el('div', 'hello');
+        h.innerHTML = '<svg class="logo"><use href="#logo"/></svg>';
+        h.append(N.el('h2', '', 'Olá. Eu sou a NEXORA.'), N.el('p', 'mt', 'Escreva abaixo para começar. Neste momento só a base do app está pronta: suas mensagens são salvas, mas a IA ainda não está conectada.'));
+        box.append(h); return;
+      }
+      c.messages.forEach(m => { const d = N.el('div', 'msg ' + m.role); d.append(N.el('div', 'bub', m.text)); box.append(d); });
+      box.scrollTop = box.scrollHeight;
+    },
+    async send(text) {
+      text = text.trim(); if (!text) return;
+      const S = N.state, c = S.current() || S.create();
+      c.messages.push({ role: 'user', text, t: Date.now() });
+      if (c.title === 'Nova conversa') c.title = text.slice(0, 34);
+      try { c.messages.push({ role: 'ai', text: await N.ai.reply(c.messages), t: Date.now() }); }
+      catch (e) { c.messages.push({ role: 'system', text: NO_AI, t: Date.now() }); }
+      S.save(); N.history.render(); N.chat.render();
+    }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  const T = [
+    ['Imagens', 'Gerar e editar imagens a partir de uma descrição.', 'Etapa 4'],
+    ['Áudio e voz', 'Falar com a IA e gerar áudio.', 'Etapa 5'],
+    ['Vídeos', 'Criar vídeos curtos a partir de texto.', 'Etapa 6'],
+    ['Criador de ferramentas', 'A IA monta mini-ferramentas sob pedido.', 'Etapa 7'],
+    ['Memória', 'Lembrar do que importa entre conversas.', 'Etapa 3'],
+    ['Aprendizado', 'Melhorar os resultados com as avaliações dos usuários.', 'Etapa 8']
+  ];
+  N.tools = {
+    render() {
+      const g = N.$('#toolGrid'); g.replaceChildren();
+      T.forEach(([n, d, e]) => {
+        const c = N.el('div', 'tool'), b = N.el('b', '', n);
+        b.append(N.el('small', '', 'Em breve · ' + e));
+        c.append(b, N.el('p', '', d)); g.append(c);
+      });
+    }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  const CORES = [['#22d3ee', 'Ciano'], ['#a78bfa', 'Violeta'], ['#34d399', 'Verde'], ['#fbbf24', 'Âmbar']];
+  N.settings = {
+    apply() {
+      const s = N.state.settings, r = document.documentElement;
+      r.dataset.tema = s.tema; r.style.setProperty('--ac', s.cor); r.style.fontSize = s.fonte + 'px';
+      N.$('#sTema').value = s.tema; N.$('#sFonte').value = s.fonte;
+      document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.c === s.cor));
+    },
+    init() {
+      const S = N.state, sw = N.$('#sw');
+      CORES.forEach(([c, n]) => {
+        const b = N.el('button', 'sw'); b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', n); b.type = 'button';
+        b.onclick = () => { S.settings.cor = c; S.save(); N.settings.apply(); }; sw.append(b);
+      });
+      N.$('#sTema').onchange = e => { S.settings.tema = e.target.value; S.save(); N.settings.apply(); };
+      N.$('#sFonte').oninput = e => { S.settings.fonte = +e.target.value; S.save(); N.settings.apply(); };
+      const st = N.ai.status();
+      N.$('#aiStat').textContent = st.connected ? 'Conectado: ' + st.name : 'Nenhum motor de IA conectado. A conexão real será feita na próxima etapa, com a chave guardada em um servidor e nunca no navegador.';
+      N.$('#pill').textContent = st.connected ? 'IA conectada' : 'IA: não conectada';
+      N.$('#exp').onclick = async () => {
+        const out = N.$('#expOut'); out.value = JSON.stringify(S.chats, null, 2); out.hidden = false; out.select();
+        try { await navigator.clipboard.writeText(out.value); N.toast('Conversas copiadas.'); }
+        catch (e) { N.toast('Selecione o texto e copie manualmente.'); }
+      };
+      const w = N.$('#wipe');
+      w.onclick = () => N.confirmTap(w, () => {
+        S.reset(); N.$('#expOut').hidden = true; N.settings.apply(); N.history.render(); N.chat.render(); N.toast('Dados apagados.');
+      });
+      N.settings.apply();
+    }
+  };
+})(window.Nexora = window.Nexora || {});
+</script>
+<script>
+(function (N) {
+  const $ = N.$;
+  N.state.load();
+  N.settings.init(); N.tools.render(); N.history.render(); N.chat.render();
+  $('#menu').onclick = () => N.drawer(true);
+  $('#scrim').onclick = () => N.drawer(false);
+  document.querySelectorAll('.nav [data-view]').forEach(b => { b.onclick = () => N.view(b.dataset.view); });
+  $('#newChat').onclick = () => { N.state.currentId = null; N.view('chat'); N.history.render(); N.chat.render(); $('#input').focus(); };
+  const input = $('#input');
+  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
+  input.oninput = grow;
+  input.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#form').requestSubmit(); } };
+  $('#form').onsubmit = e => { e.preventDefault(); const t = input.value; input.value = ''; grow(); N.chat.send(t); };
+})(window.Nexora);
+</script>
+</body>
+</html>
